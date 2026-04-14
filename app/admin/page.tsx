@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react';
 
 type Item = {
-  id: string; title: string; host: string; link: string; description: string;
+  id: string; title: string; host: string; host_location: string | null;
+  link: string; description: string;
   whats_covered: string | null; ideal_audience: string | null;
-  enagic_topics: string[] | null; call_to_action: string | null; created_at: string;
+  enagic_topics: string[] | null; call_to_action: string | null;
+  duration: string | null; created_at: string;
 };
 
 export default function AdminPage() {
@@ -36,7 +38,8 @@ export default function AdminPage() {
     return (
       <div key={m.id} className="admin-card">
         <h3>{m.title}</h3>
-        <div className="admin-meta">by {m.host} · {new Date(m.created_at).toLocaleString()}</div>
+        <div className="admin-meta">by {m.host}{m.host_location ? ` · ${m.host_location}` : ''} · {new Date(m.created_at).toLocaleString()}</div>
+        {m.duration && <div className="admin-section"><strong>Duration</strong>{m.duration}</div>}
         <div className="admin-section"><strong>Description</strong>{m.description}</div>
         {m.whats_covered && <div className="admin-section"><strong>What's Covered</strong>{m.whats_covered}</div>}
         {m.ideal_audience && <div className="admin-section"><strong>Audience</strong>{m.ideal_audience}</div>}

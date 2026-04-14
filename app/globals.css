@@ -55,8 +55,30 @@ h1.display {
   font-size: 15px; background: transparent; color: var(--ink);
 }
 
-.filter-group { margin-bottom: 22px; }
-.filter-label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.filters-bar {
+  display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;
+}
+.filter-select {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.filter-select label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.filter-select select {
+  background: #fff; border: 1px solid var(--border); color: var(--ink);
+  padding: 10px 36px 10px 16px; border-radius: 999px; font-family: inherit;
+  font-size: 13px; cursor: pointer; outline: none; min-width: 180px;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%236b1f1f' d='M6 8L2 4h8z'/></svg>");
+  background-repeat: no-repeat; background-position: right 14px center;
+  transition: border 0.2s;
+}
+.filter-select select:hover, .filter-select select:focus { border-color: var(--burgundy); }
+
+.card-host { display: flex; flex-direction: column; line-height: 1.2; }
+.card-host-loc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   background: transparent; border: 1px solid var(--border); color: var(--ink);

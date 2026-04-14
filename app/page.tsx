@@ -5,12 +5,14 @@ type Masterclass = {
   id: string;
   title: string;
   host: string;
+  host_location: string | null;
   link: string;
   description: string;
   whats_covered: string | null;
   ideal_audience: string | null;
   enagic_topics: string[] | null;
   call_to_action: string | null;
+  duration: string | null;
   created_at: string;
 };
 
@@ -22,7 +24,7 @@ const ENAGIC_OPTIONS = [
 ];
 
 const CTA_OPTIONS = [
-  'Sells into Ignite Legacy',
+  'Join Ignite Legacy',
   'Book in a call',
   'Reach out to whoever invited you',
   'Send a message below',
@@ -50,6 +52,7 @@ export default function Home() {
     const matchesSearch = !q ||
       m.title.toLowerCase().includes(q) ||
       m.host.toLowerCase().includes(q) ||
+      (m.host_location || '').toLowerCase().includes(q) ||
       m.description.toLowerCase().includes(q) ||
       (m.whats_covered || '').toLowerCase().includes(q) ||
       (m.ideal_audience || '').toLowerCase().includes(q) ||
@@ -69,12 +72,14 @@ export default function Home() {
     const payload = {
       title: form.get('title'),
       host: form.get('host'),
+      host_location: form.get('host_location'),
       link: form.get('link'),
       description: form.get('description'),
       whats_covered: form.get('whats_covered'),
       ideal_audience: form.get('ideal_audience'),
       enagic_topics: selectedEnagic,
       call_to_action: form.get('call_to_action'),
+      duration: form.get('duration'),
     };
     const res = await fetch('/api/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -108,7 +113,7 @@ export default function Home() {
         <div>
           <div className="eyebrow">The Masterclass Vault</div>
           <h1 className="display">Real Wisdom,<br/>Real Transformation</h1>
-          <p className="subtitle">Browse a curated library of masterclasses from our community, or share one that changed you.</p>
+          <p className="subtitle">Browse a curated library of masterclasses from our leaders and community, or share one that you filmed.</p>
         </div>
         <button className="btn" onClick={() => setSubmitOpen(true)}>+ Share a Masterclass</button>
       </div>
@@ -118,27 +123,20 @@ export default function Home() {
         <input placeholder="Search masterclasses..." value={query} onChange={e => setQuery(e.target.value)} />
       </div>
 
-      <div className="filter-group">
-        <div className="filter-label">Call to Action</div>
-        <div className="chip-row">
-          <button className={`chip ${!ctaFilter ? 'active' : ''}`} onClick={() => setCtaFilter('')}>All</button>
-          {CTA_OPTIONS.map(opt => (
-            <button key={opt} className={`chip ${ctaFilter === opt ? 'active' : ''}`} onClick={() => setCtaFilter(opt)}>
-              {opt}
-            </button>
-          ))}
+      <div className="filters-bar">
+        <div className="filter-select">
+          <label>Call to Action</label>
+          <select value={ctaFilter} onChange={e => setCtaFilter(e.target.value)}>
+            <option value="">All</option>
+            {CTA_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+          </select>
         </div>
-      </div>
-
-      <div className="filter-group">
-        <div className="filter-label">Enagic Topics</div>
-        <div className="chip-row">
-          <button className={`chip ${!enagicFilter ? 'active' : ''}`} onClick={() => setEnagicFilter('')}>All</button>
-          {ENAGIC_OPTIONS.map(opt => (
-            <button key={opt} className={`chip ${enagicFilter === opt ? 'active' : ''}`} onClick={() => setEnagicFilter(opt)}>
-              {opt}
-            </button>
-          ))}
+        <div className="filter-select">
+          <label>Enagic Topics</label>
+          <select value={enagicFilter} onChange={e => setEnagicFilter(e.target.value)}>
+            <option value="">All</option>
+            {ENAGIC_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+          </select>
         </div>
       </div>
 
@@ -156,6 +154,9 @@ export default function Home() {
             <div className="card-body">
               <div className="card-title">{m.title}</div>
               <div className="card-desc">"{m.description}"</div>
+              {m.duration && (
+                <div className="card-meta"><strong>Duration:</strong> {m.duration}</div>
+              )}
               {m.ideal_audience && (
                 <div className="card-meta"><strong>Audience:</strong> {m.ideal_audience}</div>
               )}
@@ -169,7 +170,10 @@ export default function Home() {
               )}
               <div className="card-footer">
                 <div className="avatar">{m.host.charAt(0).toUpperCase()}</div>
-                <span>{m.host}</span>
+                <div className="card-host">
+                  <div>{m.host}</div>
+                  {m.host_location && <div className="card-host-loc">{m.host_location}</div>}
+                </div>
               </div>
             </div>
           </div>
@@ -181,12 +185,19 @@ export default function Home() {
         <div className="modal-overlay" onClick={() => setDetail(null)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2>{detail.title}</h2>
-            <p className="sub">by {detail.host}</p>
+            <p className="sub">by {detail.host}{detail.host_location ? ` · ${detail.host_location}` : ''}</p>
 
             <div className="detail-section italic">
               <div className="label">Description</div>
               <div className="value">"{detail.description}"</div>
             </div>
+
+            {detail.duration && (
+              <div className="detail-section">
+                <div className="label">Duration</div>
+                <div className="value">{detail.duration}</div>
+              </div>
+            )}
 
             {detail.whats_covered && (
               <div className="detail-section">
@@ -228,7 +239,7 @@ export default function Home() {
 
             <div className="modal-actions">
               <button className="btn btn-ghost" onClick={() => setDetail(null)}>Close</button>
-              <a className="btn" href={detail.link} target="_blank" rel="noopener noreferrer">Open Link ↗</a>
+              <a className="btn" href={detail.link} target="_blank" rel="noopener noreferrer">Open Link</a>
             </div>
           </div>
         </div>
@@ -243,7 +254,15 @@ export default function Home() {
             <form onSubmit={handleSubmit}>
               <div className="field"><label>Title</label><input name="title" required /></div>
               <div className="field"><label>Host Name</label><input name="host" required /></div>
+              <div className="field">
+                <label>Host Location</label>
+                <input name="host_location" placeholder="e.g. Austin, TX or Bali, Indonesia" />
+              </div>
               <div className="field"><label>Link</label><input name="link" type="url" required placeholder="https://..." /></div>
+              <div className="field">
+                <label>Duration</label>
+                <input name="duration" placeholder="e.g. 45 minutes, 1 hour 20 min" />
+              </div>
               <div className="field">
                 <label>Short Description</label>
                 <textarea name="description" required />
