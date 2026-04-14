@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { title, host, link, description, whats_covered, ideal_audience, enagic_depth, call_to_action } = body;
+    const { title, host, link, description, whats_covered, ideal_audience, enagic_topics, call_to_action } = body;
     if (!title || !host || !link || !description) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
@@ -12,7 +15,7 @@ export async function POST(req: Request) {
       title, host, link, description,
       whats_covered: whats_covered || null,
       ideal_audience: ideal_audience || null,
-      enagic_depth: enagic_depth || null,
+      enagic_topics: Array.isArray(enagic_topics) && enagic_topics.length ? enagic_topics : null,
       call_to_action: call_to_action || null,
       approved: false,
     });

@@ -9,38 +9,41 @@ type Masterclass = {
   description: string;
   whats_covered: string | null;
   ideal_audience: string | null;
-  enagic_depth: string | null;
+  enagic_topics: string[] | null;
   call_to_action: string | null;
   created_at: string;
 };
 
-const ENAGIC_LEVELS = [
-  "Doesn't touch Enagic",
-  'Mentions briefly',
-  'Explains products',
-  'Explains comp plan',
-  'Full Enagic pitch',
+const ENAGIC_OPTIONS = [
+  "Doesn't touch on Enagic",
+  'Explains Enagic products',
+  'Explains Enagic business',
+  'Goes over quad strategy',
+];
+
+const CTA_OPTIONS = [
+  'Sells into Ignite Legacy',
+  'Book in a call',
+  'Reach out to whoever invited you',
+  'Send a message below',
+  'No CTA',
 ];
 
 export default function Home() {
   const [items, setItems] = useState<Masterclass[]>([]);
   const [query, setQuery] = useState('');
-  const [audienceFilter, setAudienceFilter] = useState('');
+  const [ctaFilter, setCtaFilter] = useState('');
   const [enagicFilter, setEnagicFilter] = useState('');
   const [submitOpen, setSubmitOpen] = useState(false);
   const [detail, setDetail] = useState<Masterclass | null>(null);
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState('');
   const [loading, setLoading] = useState(true);
+  const [selectedEnagic, setSelectedEnagic] = useState<string[]>([]);
 
   useEffect(() => {
     fetch('/api/masterclasses').then(r => r.json()).then(d => { setItems(d.items || []); setLoading(false); });
   }, []);
-
-  // Build audience filter options from existing data
-  const audienceOptions = Array.from(new Set(
-    items.map(i => (i.ideal_audience || '').toLowerCase().trim()).filter(Boolean)
-  )).sort();
 
   const filtered = items.filter(m => {
     const q = query.toLowerCase();
@@ -51,11 +54,14 @@ export default function Home() {
       (m.whats_covered || '').toLowerCase().includes(q) ||
       (m.ideal_audience || '').toLowerCase().includes(q) ||
       (m.call_to_action || '').toLowerCase().includes(q);
-    const matchesAudience = !audienceFilter ||
-      (m.ideal_audience || '').toLowerCase().trim() === audienceFilter;
-    const matchesEnagic = !enagicFilter || m.enagic_depth === enagicFilter;
-    return matchesSearch && matchesAudience && matchesEnagic;
+    const matchesCta = !ctaFilter || m.call_to_action === ctaFilter;
+    const matchesEnagic = !enagicFilter || (m.enagic_topics || []).includes(enagicFilter);
+    return matchesSearch && matchesCta && matchesEnagic;
   });
+
+  function toggleEnagicOption(opt: string) {
+    setSelectedEnagic(prev => prev.includes(opt) ? prev.filter(o => o !== opt) : [...prev, opt]);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -67,7 +73,7 @@ export default function Home() {
       description: form.get('description'),
       whats_covered: form.get('whats_covered'),
       ideal_audience: form.get('ideal_audience'),
-      enagic_depth: form.get('enagic_depth'),
+      enagic_topics: selectedEnagic,
       call_to_action: form.get('call_to_action'),
     };
     const res = await fetch('/api/submit', {
@@ -77,6 +83,7 @@ export default function Home() {
     if (res.ok) {
       setToast('Submitted! Awaiting approval.');
       setSubmitOpen(false);
+      setSelectedEnagic([]);
       setTimeout(() => setToast(''), 3500);
     } else {
       setToast('Something went wrong.');
@@ -111,27 +118,25 @@ export default function Home() {
         <input placeholder="Search masterclasses..." value={query} onChange={e => setQuery(e.target.value)} />
       </div>
 
-      {audienceOptions.length > 0 && (
-        <div className="filter-group">
-          <div className="filter-label">Ideal Audience</div>
-          <div className="chip-row">
-            <button className={`chip ${!audienceFilter ? 'active' : ''}`} onClick={() => setAudienceFilter('')}>All</button>
-            {audienceOptions.map(opt => (
-              <button key={opt} className={`chip ${audienceFilter === opt ? 'active' : ''}`} onClick={() => setAudienceFilter(opt)}>
-                {opt}
-              </button>
-            ))}
-          </div>
+      <div className="filter-group">
+        <div className="filter-label">Call to Action</div>
+        <div className="chip-row">
+          <button className={`chip ${!ctaFilter ? 'active' : ''}`} onClick={() => setCtaFilter('')}>All</button>
+          {CTA_OPTIONS.map(opt => (
+            <button key={opt} className={`chip ${ctaFilter === opt ? 'active' : ''}`} onClick={() => setCtaFilter(opt)}>
+              {opt}
+            </button>
+          ))}
         </div>
-      )}
+      </div>
 
       <div className="filter-group">
-        <div className="filter-label">Enagic Depth</div>
+        <div className="filter-label">Enagic Topics</div>
         <div className="chip-row">
           <button className={`chip ${!enagicFilter ? 'active' : ''}`} onClick={() => setEnagicFilter('')}>All</button>
-          {ENAGIC_LEVELS.map(lvl => (
-            <button key={lvl} className={`chip ${enagicFilter === lvl ? 'active' : ''}`} onClick={() => setEnagicFilter(lvl)}>
-              {lvl}
+          {ENAGIC_OPTIONS.map(opt => (
+            <button key={opt} className={`chip ${enagicFilter === opt ? 'active' : ''}`} onClick={() => setEnagicFilter(opt)}>
+              {opt}
             </button>
           ))}
         </div>
@@ -149,12 +154,19 @@ export default function Home() {
         {filtered.map(m => (
           <div key={m.id} className="card" onClick={() => setDetail(m)}>
             <div className="card-body">
-              <div className="card-badges">
-                {m.ideal_audience && <span className="badge badge-audience">{m.ideal_audience}</span>}
-                {m.enagic_depth && <span className="badge badge-enagic">{m.enagic_depth}</span>}
-              </div>
               <div className="card-title">{m.title}</div>
               <div className="card-desc">"{m.description}"</div>
+              {m.ideal_audience && (
+                <div className="card-meta"><strong>Audience:</strong> {m.ideal_audience}</div>
+              )}
+              {m.call_to_action && (
+                <div className="card-meta"><strong>CTA:</strong> {m.call_to_action}</div>
+              )}
+              {m.enagic_topics && m.enagic_topics.length > 0 && (
+                <div className="card-badges">
+                  {m.enagic_topics.map(t => <span key={t} className="badge badge-enagic">{t}</span>)}
+                </div>
+              )}
               <div className="card-footer">
                 <div className="avatar">{m.host.charAt(0).toUpperCase()}</div>
                 <span>{m.host}</span>
@@ -185,15 +197,15 @@ export default function Home() {
 
             {detail.ideal_audience && (
               <div className="detail-section">
-                <div className="label">Ideal Audience</div>
+                <div className="label">Audience</div>
                 <div className="value">{detail.ideal_audience}</div>
               </div>
             )}
 
-            {detail.enagic_depth && (
+            {detail.enagic_topics && detail.enagic_topics.length > 0 && (
               <div className="detail-section">
-                <div className="label">Enagic Depth</div>
-                <div className="value">{detail.enagic_depth}</div>
+                <div className="label">Enagic Topics</div>
+                <div className="value">{detail.enagic_topics.join(' · ')}</div>
               </div>
             )}
 
@@ -240,22 +252,32 @@ export default function Home() {
               <div className="field">
                 <label>What's Covered</label>
                 <textarea name="whats_covered" placeholder="e.g. The 3 pillars are: mindset, strategy, action" />
-                <div className="hint">The main points, pillars, or takeaways.</div>
               </div>
               <div className="field">
                 <label>Ideal Audience</label>
-                <input name="ideal_audience" placeholder="e.g. moms, travelers, general, couples" />
+                <input name="ideal_audience" placeholder="e.g. moms, travelers, general" />
               </div>
               <div className="field">
-                <label>Enagic Depth</label>
-                <select name="enagic_depth" defaultValue="">
-                  <option value="">— Select —</option>
-                  {ENAGIC_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
-                </select>
+                <label>Enagic Topics (select all that apply)</label>
+                <div className="chip-row" style={{ marginTop: 6 }}>
+                  {ENAGIC_OPTIONS.map(opt => (
+                    <button
+                      type="button"
+                      key={opt}
+                      className={`chip ${selectedEnagic.includes(opt) ? 'active' : ''}`}
+                      onClick={() => toggleEnagicOption(opt)}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="field">
                 <label>Call to Action</label>
-                <input name="call_to_action" placeholder="e.g. Join Ignite Legacy, Book a call" />
+                <select name="call_to_action" defaultValue="">
+                  <option value="">— Select —</option>
+                  {CTA_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
               </div>
               <div className="modal-actions">
                 <button type="button" className="btn btn-ghost" onClick={() => setSubmitOpen(false)}>Cancel</button>

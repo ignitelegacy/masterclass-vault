@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 type Item = {
   id: string; title: string; host: string; link: string; description: string;
   whats_covered: string | null; ideal_audience: string | null;
-  enagic_depth: string | null; call_to_action: string | null; created_at: string;
+  enagic_topics: string[] | null; call_to_action: string | null; created_at: string;
 };
 
 export default function AdminPage() {
@@ -40,7 +40,9 @@ export default function AdminPage() {
         <div className="admin-section"><strong>Description</strong>{m.description}</div>
         {m.whats_covered && <div className="admin-section"><strong>What's Covered</strong>{m.whats_covered}</div>}
         {m.ideal_audience && <div className="admin-section"><strong>Audience</strong>{m.ideal_audience}</div>}
-        {m.enagic_depth && <div className="admin-section"><strong>Enagic Depth</strong>{m.enagic_depth}</div>}
+        {m.enagic_topics && m.enagic_topics.length > 0 && (
+          <div className="admin-section"><strong>Enagic Topics</strong>{m.enagic_topics.join(' · ')}</div>
+        )}
         {m.call_to_action && <div className="admin-section"><strong>Call to Action</strong>{m.call_to_action}</div>}
         <div className="admin-section"><strong>Link</strong>
           <a href={m.link} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--burgundy)', wordBreak: 'break-all' }}>{m.link}</a>
@@ -59,7 +61,6 @@ export default function AdminPage() {
       <div className="eyebrow">Admin · Review Queue</div>
       <h1 className="display" style={{ fontSize: 48, marginBottom: 30 }}>Masterclass Vault Admin</h1>
       {loading && <p style={{ color: 'var(--muted)' }}>Loading…</p>}
-
       {!loading && (
         <>
           <h2 className="admin-section-title">Pending ({pending.length})</h2>
