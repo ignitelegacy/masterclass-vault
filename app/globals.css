@@ -17,69 +17,73 @@
   --border: #e4d9c3;
   --tag-bg: #f0e6d2;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
 html, body {
-  background: var(--cream);
-  color: var(--ink);
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 400;
-  line-height: 1.6;
+  background: var(--cream); color: var(--ink);
+  font-family: 'Montserrat', sans-serif; line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-
 .container { max-width: 1200px; margin: 0 auto; padding: 60px 40px; }
-
-.eyebrow {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.18em;
-  text-transform: uppercase; color: var(--burgundy); margin-bottom: 18px;
-}
-
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 18px; }
 h1.display {
   font-family: 'VaultDisplay', Georgia, serif;
   font-size: clamp(42px, 6vw, 72px); font-weight: 400;
-  line-height: 1.05; color: var(--ink); margin-bottom: 20px;
-  letter-spacing: -0.01em;
+  line-height: 1.05; color: var(--ink); margin-bottom: 20px; letter-spacing: -0.01em;
 }
-
 .subtitle { font-size: 16px; color: var(--muted); max-width: 480px; }
-
 .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; flex-wrap: wrap; margin-bottom: 50px; }
 
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--burgundy); color: var(--cream);
   padding: 14px 28px; border-radius: 999px; border: none;
-  font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 14px;
+  font-family: inherit; font-weight: 500; font-size: 14px;
   cursor: pointer; text-decoration: none; transition: all 0.25s ease;
 }
 .btn:hover { background: var(--burgundy-deep); transform: translateY(-1px); }
 .btn-ghost { background: transparent; color: var(--burgundy); border: 1px solid var(--border); }
 .btn-ghost:hover { background: var(--tag-bg); }
+.btn-sm { padding: 10px 18px; font-size: 12px; }
 
 .search-box {
   background: #fff; border-radius: 999px; padding: 16px 24px;
   display: flex; align-items: center; gap: 12px; max-width: 520px;
-  border: 1px solid var(--border); margin-bottom: 40px;
+  border: 1px solid var(--border); margin-bottom: 30px;
 }
 .search-box input {
   border: none; outline: none; flex: 1; font-family: inherit;
   font-size: 15px; background: transparent; color: var(--ink);
 }
 
-.count { font-size: 13px; color: var(--muted); margin-bottom: 20px; letter-spacing: 0.05em; }
+.filter-group { margin-bottom: 22px; }
+.filter-label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: transparent; border: 1px solid var(--border); color: var(--ink);
+  padding: 8px 16px; border-radius: 999px; font-family: inherit; font-size: 13px;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.chip:hover { background: var(--tag-bg); }
+.chip.active { background: var(--burgundy); color: var(--cream); border-color: var(--burgundy); }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+.count { font-size: 13px; color: var(--muted); margin: 26px 0 20px; letter-spacing: 0.05em; }
 
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
 .card {
   background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-  overflow: hidden; transition: all 0.3s ease;
-  display: flex; flex-direction: column;
-  text-decoration: none; color: inherit;
+  overflow: hidden; transition: all 0.3s ease; display: flex; flex-direction: column;
+  cursor: pointer;
 }
 .card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -20px rgba(74,20,20,0.18); }
-.card-body { padding: 28px; flex: 1; display: flex; flex-direction: column; }
+.card-body { padding: 26px; flex: 1; display: flex; flex-direction: column; }
+.card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.badge {
+  display: inline-block; background: var(--tag-bg); color: var(--burgundy);
+  font-size: 10px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.badge-audience { background: var(--tag-bg); color: var(--burgundy); }
+.badge-enagic { background: #e8dcc8; color: #4a1414; }
 .card-title {
   font-family: 'VaultDisplay', Georgia, serif;
   font-size: 22px; font-weight: 400; line-height: 1.25;
@@ -102,38 +106,63 @@ h1.display {
 
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(42,24,16,0.5);
-  display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
-  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 20px; backdrop-filter: blur(4px);
 }
 .modal {
   background: var(--cream); border-radius: 18px; padding: 44px;
-  max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;
+  max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto;
 }
-.modal h2 { font-family: 'VaultDisplay', serif; font-weight: 400; font-size: 32px; margin-bottom: 8px; }
+.modal h2 { font-family: 'VaultDisplay', serif; font-weight: 400; font-size: 34px; margin-bottom: 8px; line-height: 1.15; }
 .modal p.sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
-.field { margin-bottom: 18px; }
-.field label {
-  display: block; font-size: 11px; font-weight: 600;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--burgundy); margin-bottom: 8px;
+
+.detail-section { margin-bottom: 22px; }
+.detail-section .label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 6px; }
+.detail-section .value { font-size: 14.5px; color: var(--ink); line-height: 1.6; white-space: pre-wrap; }
+.detail-section.italic .value { font-style: italic; color: var(--muted); }
+
+.link-box {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; margin-top: 6px;
 }
-.field input, .field textarea {
+.link-box code {
+  flex: 1; font-family: 'Montserrat', sans-serif; font-size: 13px;
+  color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.copy-btn {
+  background: var(--burgundy); color: var(--cream); border: none;
+  padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: inherit; white-space: nowrap; transition: background 0.2s;
+}
+.copy-btn:hover { background: var(--burgundy-deep); }
+.copy-btn.copied { background: #2d5a3d; }
+
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 8px; }
+.field input, .field textarea, .field select {
   width: 100%; padding: 14px 16px; border: 1px solid var(--border);
   border-radius: 10px; font-family: inherit; font-size: 14px;
   background: #fff; color: var(--ink); outline: none; transition: border 0.2s;
 }
-.field input:focus, .field textarea:focus { border-color: var(--burgundy); }
-.field textarea { resize: vertical; min-height: 100px; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--burgundy); }
+.field textarea { resize: vertical; min-height: 90px; }
+.field .hint { font-size: 11px; color: var(--muted); margin-top: 6px; font-style: italic; }
 .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
 .modal-actions .btn { flex: 1; justify-content: center; }
 
 .admin-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 16px; }
 .admin-card h3 { font-family: 'VaultDisplay', serif; font-weight: 400; font-size: 22px; margin-bottom: 6px; }
 .admin-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-.admin-actions { display: flex; gap: 10px; margin-top: 16px; }
+.admin-section { font-size: 13px; margin: 10px 0; }
+.admin-section strong { color: var(--burgundy); text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; display: block; margin-bottom: 3px; }
+.admin-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 .btn-approve { background: #2d5a3d; }
 .btn-approve:hover { background: #1f4029; }
-.btn-reject { background: transparent; color: var(--burgundy); border: 1px solid var(--burgundy); }
+.btn-reject, .btn-delete { background: transparent; color: var(--burgundy); border: 1px solid var(--burgundy); }
+.btn-reject:hover, .btn-delete:hover { background: var(--burgundy); color: var(--cream); }
+
+.admin-section-title { font-family: 'VaultDisplay', serif; font-size: 28px; margin: 40px 0 20px; font-weight: 400; }
 
 .toast {
   position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
